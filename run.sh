@@ -187,6 +187,31 @@ case "${1:-start}" in
         trap "stop_services; exit" INT TERM
         wait
         ;;
+    ai-only)
+        echo -e "${YELLOW}Starting AI Engine & Chatbot ONLY (Hybrid Mode)...${NC}"
+        kill_port 8000
+        kill_port 3000
+        
+        start_backend &
+        start_chatbot &
+        
+        echo -e "\n${YELLOW}Waiting for services...${NC}"
+        # Simplified monitor for AI-only mode
+        for i in {1..60}; do
+            if curl -s http://localhost:8000/health > /dev/null 2>&1 && curl -s http://localhost:3000 > /dev/null 2>&1; then
+                echo -e "\n${GREEN}🚀 AI ENGINE & CHATBOT ARE READY!${NC}"
+                echo -e "${CYAN}Chatbot App:  http://localhost:3000${NC}"
+                echo -e "${CYAN}Backend API:  http://localhost:8000/docs${NC}"
+                echo -e "\n${YELLOW}You can now use your Vercel-hosted Landing Page.${NC}"
+                break
+            fi
+            echo -n "."
+            sleep 1
+        done
+        
+        trap "stop_services; exit" INT TERM
+        wait
+        ;;
     stop)
         stop_services
         ;;
@@ -198,7 +223,9 @@ case "${1:-start}" in
         show_status
         ;;
     *)
-        echo "Usage: $0 {start|stop|restart|status}"
+        echo "Usage: $0 {start|ai-only|stop|restart|status}"
+        echo "  start:   Runs everything locally (Default)"
+        echo "  ai-only: Runs Backend & Chatbot only (Use if Landing Page is on Vercel)"
         exit 1
         ;;
 esac
