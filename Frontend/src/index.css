@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@theme {
+  --color-black: #050510;
+  --color-charcoal: #0a0e17;
+  --color-midgray: #3b4255;
+  --color-lightgray: #1e2532;
+  --color-light: #f5f7fa;
+  --color-accent: #0066FF;
+  --color-accent-hover: #3385ff;
+  --color-accent-glow: rgba(0, 102, 255, 0.4);
+
+  --font-serif: "Playfair Display", "Canela", serif;
+  --font-sans: "Inter", "Sohne", sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-black);
+  color: #ffffff;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  /* Hide default cursor to show custom cursor */
+  cursor: none;
+  
+  /* Performance optimizations for high-resolution displays */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern" 1, "ss01" 1, "ss02" 1, "cv01" 1;
+}
+
+/* Ensure links and buttons don't show the default pointer either */
+a,
+button,
+[role="button"],
+input,
+select,
+textarea {
+  cursor: none !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-serif);
+}
+
+.gsap-reveal {
+  opacity: 0;
+}
+
+/* Custom Animation Utilities */
+.glow-effect {
+  box-shadow: 0 0 20px rgba(0, 102, 255, 0.15);
+  transition: box-shadow 0.3s ease;
+}
+
+.glow-effect:hover {
+  box-shadow: 0 0 30px rgba(0, 102, 255, 0.4);
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+@keyframes scan {
+  0%, 100% { top: 10%; opacity: 0; }
+  10%, 90% { opacity: 1; }
+  50% { top: 90%; }
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.hover-lift {
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 10px 30px -10px rgba(0, 102, 255, 0.4);
+}
+
+/* Base styles for Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
