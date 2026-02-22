@@ -8,7 +8,7 @@ A production-ready Retrieval-Augmented Generation (RAG) system for solving NCERT
 - **Retrieval**: ChromaDB vector store with semantic search
 - **Embedding Model**: Sentence Transformers (all-MiniLM-L6-v2)
 - **LLM**: Mistral-7B-Instruct-v0.2 (GGUF quantized, 4-bit)
-- **Orchestration**: OPEA microservices pattern
+- **Orchestration**: Modular microservices pattern
 - **API**: FastAPI with async support
 
 ### Key Features
@@ -39,7 +39,7 @@ ncert-doubt-solver-opea/
 │   ├── 04_rag_pipeline.ipynb
 │   ├── 05_finetuning.ipynb
 │   └── 06_evaluation.ipynb
-├── opea_microservices/             # Core RAG components
+├── services/                    # Core RAG components
 │   ├── retrieval/
 │   │   └── vector_store.py         # ChromaDB wrapper
 │   ├── orchestration/
@@ -86,7 +86,7 @@ cd ..
 ### 3. Initialize Vector Database
 
 ```bash
-python opea_microservices/retrieval/vector_store.py
+python services/retrieval/vector_store.py
 ```
 
 ### 4. Setup FastAPI Server
@@ -356,7 +356,7 @@ Edit `config/mistral_optimization.yaml` to adjust:
 
 ### Vector Store Configuration
 
-Edit `opea_microservices/retrieval/vector_store.py`:
+Edit `services/retrieval/vector_store.py`:
 - Collection name
 - Similarity metric (cosine, l2, ip)
 - Metadata filtering rules
@@ -382,7 +382,7 @@ No results retrieved from vector store
 ```
 **Solution**: Initialize the vector database by running:
 ```bash
-python opea_microservices/retrieval/vector_store.py
+python services/retrieval/vector_store.py
 ```
 
 ### GPU not detected

@@ -16,7 +16,7 @@ from tqdm import tqdm
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-from opea_microservices.retrieval.vector_store import OPEAVectorStore
+from services.retrieval.vector_store import VectorStore
 
 
 def load_chunks_without_embeddings(file_path: Path):
@@ -133,7 +133,7 @@ def main():
     
     # Create new vector store
     print(f"\n🗄️  Creating new vector store...")
-    vector_store = OPEAVectorStore(persist_directory=str(vector_store_path))
+    vector_store = VectorStore(persist_directory=str(vector_store_path))
     
     # Add chunks in batches
     batch_size = 100

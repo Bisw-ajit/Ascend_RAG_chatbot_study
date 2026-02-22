@@ -61,18 +61,18 @@ Note: Neither LangChain nor LangGraph is used; orchestration is custom.
     - `POST /query` main RAG pipeline
     - `GET /model-info` details of the loaded model
 
-- `opea_microservices/retrieval/vector_store.py`
-  - `OPEAVectorStore`: wraps ChromaDB PersistentClient.
+- `services/retrieval/vector_store.py`
+  - `VectorStore`: wraps ChromaDB PersistentClient.
   - `add_chunks()` adds vectors with flattened metadata.
   - `search()` runs semantic search with `$and` filters for grade/subject/language.
 
-- `opea_microservices/orchestration/rag_orchestrator.py`
-  - `OPEARAGOrchestrator`: end-to-end RAG flow.
+- `services/orchestration/rag_orchestrator.py`
+  - `RAGOrchestrator`: end-to-end RAG flow.
   - Encodes query → searches Chroma → builds prompt → calls LLM → post-processes (esp. Hindi).
   - Includes simple Hindi/English handling and glossary-based replacements.
 
-- `opea_microservices/llm/mistral_service.py`
-  - `OPEAMistralService`: loads GGUF model via `Llama`, handles GPU/CPU fallback.
+- `services/llm/mistral_service.py`
+  - `MistralService`: loads GGUF model via `Llama`, handles GPU/CPU fallback.
   - Builds Mistral instruction prompts.
   - Generates or streams tokens, returns token usage and model info.
 

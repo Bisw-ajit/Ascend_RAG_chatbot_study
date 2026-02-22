@@ -1,9 +1,9 @@
-# Add imports
-
 from dataclasses import dataclass
 from typing import Optional, List, Dict
-from sentence_transformers import SentenceTransformer
+import re
 import logging
+
+from sentence_transformers import SentenceTransformer
 
 # Configure logging
 logging.basicConfig(
@@ -12,7 +12,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-from opea_microservices.llm.mistral_service import OPEAMistralService, MistralConfig
+from services.llm.mistral_service import MistralService, MistralConfig
 
 @dataclass
 class QueryResponse:
@@ -21,8 +21,10 @@ class QueryResponse:
     confidence: float
     citations: List[Dict]
     retrieved_chunks: List[Dict]
-class OPEARAGOrchestrator:
-    """Updated OPEA RAG Pipeline Orchestrator"""
+    suggested_clarification: Optional[str] = None
+    follow_up_question: Optional[str] = None
+class RAGOrchestrator:
+    """RAG Pipeline Orchestrator"""
     
     def __init__(
         self,
@@ -31,7 +33,7 @@ class OPEARAGOrchestrator:
         use_mistral: bool = True,
         mistral_config: Optional[MistralConfig] = None
     ):
-        logger.info("Initializing OPEA RAG Orchestrator...")
+        logger.info("Initializing RAG Orchestrator...")
         
         # Language detection (using a simple approach for now)
         self.language = "en"  # Default to English
@@ -46,14 +48,14 @@ class OPEARAGOrchestrator:
         # LLM Service - NOW USING MISTRAL
         if use_mistral:
             logger.info("Initializing Mistral-7B LLM Service...")
-            self.llm_service = OPEAMistralService(config=mistral_config)
+            self.llm_service = MistralService(config=mistral_config)
             self.llm_type = "mistral"
         else:
             logger.warning("Mistral not available, using fallback")
             self.llm_service = None
             self.llm_type = "fallback"
         
-        logger.info("✓ OPEA RAG Orchestrator initialized")
+        logger.info("✓ RAG Orchestrator initialized")
     
     def _detect_language(self, text: str) -> str:
         """Simple language detection (returns 'en' for now)"""
@@ -137,12 +139,12 @@ class OPEARAGOrchestrator:
         citations = []
         
         for i, chunk in enumerate(context_chunks, 1):
-            text = chunk['text'].lower()
-            page_num = chunk.get('metadata', {}).get('page_num', 'Unknown')
-            
+            text = chunk.get('text', '').lower()
+            meta = chunk.get('metadata', {})
+            page_num = meta.get('page_num', meta.get('page', 'Unknown'))
+            citations.append(f"[स्रोत {i}, पृष्ठ: {page_num}]")
             if 'photosynthesis' in text:
                 key_info.add("प्रकाश संश्लेषण हरे पत्तों द्वारा भोजन बनाने की प्रक्रिया है")
-                citations.append(f"[स्रोत {i}, पृष्ठ: {page_num}]")
             if 'carbon dioxide' in text:
                 key_info.add("कार्बन डाइऑक्साइड का उपयोग होता है")
             if 'water' in text:
@@ -154,20 +156,14 @@ class OPEARAGOrchestrator:
             if 'glucose' in text:
                 key_info.add("ग्लूकोज बनता है")
         
+        citation_str = " " + " ".join(citations[:3]) if citations else ""
         if key_info:
             unique_info = list(key_info)
             if len(unique_info) > 3:
-                # Take first 3 most important points
                 unique_info = unique_info[:3]
-            
-            # Add citations
-            citation_text = ""
-            if citations:
-                citation_text = f" {citations[0]}"
-            
-            return f"प्रकाश संश्लेषण एक महत्वपूर्ण प्रक्रिया है जिसमें {', '.join(unique_info)}। यह प्रक्रिया पौधों के लिए आवश्यक है।{citation_text}"
+            return f"प्रकाश संश्लेषण एक महत्वपूर्ण प्रक्रिया है जिसमें {', '.join(unique_info)}। यह प्रक्रिया पौधों के लिए आवश्यक है।{citation_str}"
         else:
-            return "प्रकाश संश्लेषण पौधों द्वारा भोजन बनाने की प्रक्रिया है।"
+            return f"प्रकाश संश्लेषण पौधों द्वारा भोजन बनाने की प्रक्रिया है।{citation_str}"
     
     def process_query(
         self,
@@ -175,7 +171,10 @@ class OPEARAGOrchestrator:
         grade: int,
         subject: Optional[str] = None,
         top_k: int = 5,
-        language: Optional[str] = None
+        language: Optional[str] = None,
+        explanation_mode: str = "quick",
+        difficulty_level: str = "intermediate",
+        previous_turns: Optional[List[Dict]] = None,
     ) -> QueryResponse:
         """Process a query with retrieval and generation"""
         
@@ -223,13 +222,16 @@ class OPEARAGOrchestrator:
             for chunk in retrieved_chunks
         ]
         
-        # Generate answer
+        # Generate answer (with mode, difficulty, and conversation context)
         answer = self.generate_answer(
             query=query,
             context_chunks=context_chunks,
             grade=grade,
             language=detected_language,
-            hindi_terms=self._get_hindi_terms() if detected_language.lower() == "hindi" else None
+            hindi_terms=self._get_hindi_terms() if detected_language.lower() == "hindi" else None,
+            explanation_mode=explanation_mode,
+            difficulty_level=difficulty_level,
+            previous_turns=previous_turns,
         )
         
         # Calculate confidence (placeholder)
@@ -244,22 +246,39 @@ class OPEARAGOrchestrator:
             for chunk in retrieved_chunks
         ]
         
+        # Optional: detect if answer contains a clarifying/follow-up question (simple heuristic)
+        suggested_clarification = None
+        follow_up_question = None
+        if "?" in answer and (
+            "which" in answer.lower() or "what exactly" in answer.lower()
+            or "कौन" in answer or "किस" in answer or "क्या" in answer
+        ):
+            # First sentence ending with ? as follow-up
+            for part in re.split(r"[.!]\s+", answer):
+                if "?" in part:
+                    follow_up_question = part.strip()
+                    break
+        
         return QueryResponse(
             answer=answer,
             language=detected_language,
             confidence=confidence,
             citations=citations,
-            retrieved_chunks=retrieved_chunks
+            retrieved_chunks=retrieved_chunks,
+            suggested_clarification=suggested_clarification,
+            follow_up_question=follow_up_question,
         )
     
-    # Replace generate_answer method:
     def generate_answer(
         self,
         query: str,
         context_chunks: List[Dict],
         grade: int,
         language: str,
-        hindi_terms: Optional[Dict] = None
+        hindi_terms: Optional[Dict] = None,
+        explanation_mode: str = "quick",
+        difficulty_level: str = "intermediate",
+        previous_turns: Optional[List[Dict]] = None,
     ) -> str:
         """Generate answer using Mistral-7B LLM Service"""
         
@@ -269,7 +288,10 @@ class OPEARAGOrchestrator:
                 context_chunks=context_chunks,
                 grade=grade,
                 language=language,
-                hindi_terms=hindi_terms
+                hindi_terms=hindi_terms,
+                explanation_mode=explanation_mode,
+                difficulty_level=difficulty_level,
+                previous_turns=previous_turns,
             )
             
             if result['success']:
@@ -281,25 +303,29 @@ class OPEARAGOrchestrator:
                     # Sort by length (longest first) to avoid partial replacements
                     sorted_terms = sorted(hindi_terms.items(), key=lambda x: len(x[0]), reverse=True)
                     for eng_term, hindi_term in sorted_terms:
-                        # Replace various cases
                         answer = answer.replace(eng_term, hindi_term)
                         answer = answer.replace(eng_term.capitalize(), hindi_term)
                         answer = answer.replace(eng_term.upper(), hindi_term)
                         answer = answer.replace(eng_term.lower(), hindi_term)
                     
-                    # Additional cleanup for common patterns
                     answer = answer.replace("हरा पत्ते", "हरे पत्ते")
                     answer = answer.replace("का उपयोग करके", "का उपयोग कर")
                     answer = answer.replace("जिसके द्वारा", "जिसके माध्यम से")
-                    
-                    # Remove any remaining English words in parentheses
-                    import re
                     answer = re.sub(r'\([^)]*[a-zA-Z][^)]*\)', '', answer)
-                    
-                    # Clean up extra spaces
                     answer = ' '.join(answer.split())
                     
-                    # If response still contains English, try to generate a pure Hindi response
+                    # Ensure citations are in Hindi format in the answer body
+                    answer = re.sub(r'\[Source\s*(\d+)[^\]]*Page:\s*(\d+)[^\]]*\]', r'[स्रोत \1, पृष्ठ: \2]', answer, flags=re.IGNORECASE)
+                    answer = re.sub(r'\[Source\s*(\d+)\]', lambda m: f'[स्रोत {m.group(1)}, पृष्ठ: -]', answer, flags=re.IGNORECASE)
+                    
+                    # If answer has no Hindi-style citation, append sources from context
+                    if not re.search(r'स्रोत\s*\d+|\[स्रोत', answer) and context_chunks:
+                        citation_parts = []
+                        for i, ch in enumerate(context_chunks, 1):
+                            page = ch.get('metadata', {}).get('page_num', ch.get('metadata', {}).get('page', '?'))
+                            citation_parts.append(f"[स्रोत {i}, पृष्ठ: {page}]")
+                        answer = answer.rstrip() + " " + " ".join(citation_parts)
+                    
                     if re.search(r'[a-zA-Z]', answer):
                         logger.info("Response still contains English, generating pure Hindi response")
                         answer = self._generate_pure_hindi_response(query, context_chunks, hindi_terms)

@@ -12,9 +12,9 @@ from typing import Optional, Dict
 
 sys.path.append(str(Path(__file__).parent.parent))
 
-from opea_microservices.retrieval.vector_store import OPEAVectorStore
-from opea_microservices.orchestration.rag_orchestrator import OPEARAGOrchestrator
-from opea_microservices.llm.mistral_service import MistralConfig
+from services.retrieval.vector_store import VectorStore
+from services.orchestration.rag_orchestrator import RAGOrchestrator
+from services.llm.mistral_service import MistralConfig
 import logging
 
 logging.basicConfig(
@@ -34,14 +34,14 @@ class RAGSystemManager:
         
         # Load vector store
         logger.info("📦 Loading vector database...")
-        self.vector_store = OPEAVectorStore(persist_directory=vector_db_path)
+        self.vector_store = VectorStore(persist_directory=vector_db_path)
         
         # Initialize RAG with Mistral and the SAME embedding model used for the DB
         logger.info("🤖 Loading Mistral-7B model and embedding model...")
         embedding_model = "intfloat/multilingual-e5-large"  # 1024d, matches existing Chroma collection
         logger.info(f"Using embedding model: {embedding_model}")
 
-        self.rag = OPEARAGOrchestrator(
+        self.rag = RAGOrchestrator(
             embedding_model_name=embedding_model,
             vector_store=self.vector_store,
             use_mistral=True,

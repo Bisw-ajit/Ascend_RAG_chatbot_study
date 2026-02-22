@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 
 
-class OPEAVectorStore:
-    """OPEA Microservice for Vector Storage & Retrieval"""
+class VectorStore:
+    """Vector Storage & Retrieval Service"""
 
     def __init__(self, persist_directory: str = "./data/chroma_db"):
         # Use PersistentClient for modern ChromaDB API
@@ -39,11 +39,17 @@ class OPEAVectorStore:
                 'chunk_index': chunk.get('chunk_index'),
                 'token_count': chunk.get('token_count'),
             }
+            # Optional: user-uploaded context (class notes, PDFs, textbooks)
+            if chunk.get('source_type'):
+                meta['source_type'] = str(chunk.get('source_type'))
+            if chunk.get('source_file'):
+                meta['source_file'] = str(chunk.get('source_file'))[:256]
 
             # Flatten nested 'metadata' dict (avoid nested structure)
             if 'metadata' in chunk and isinstance(chunk['metadata'], dict):
                 for key, value in chunk['metadata'].items():
-                    meta[f"meta_{key}"] = value
+                    if value is None or (isinstance(value, (str, int, float, bool)) and len(str(value)) < 512):
+                        meta[f"meta_{key}"] = value
 
             metadatas.append(meta)
 
@@ -114,7 +120,7 @@ if __name__ == "__main__":
     # Get project root directory (two levels up from this script)
     project_root = Path(__file__).parent.parent.parent
     
-    vector_store = OPEAVectorStore(
+    vector_store = VectorStore(
         persist_directory=str(project_root / "data" / "chroma_db")
     )
 

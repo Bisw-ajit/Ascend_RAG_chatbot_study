@@ -40,7 +40,7 @@ llama-cpp-python==0.3.2      # Stable for Mistral/Llama GGUF models
 # Fine-Tuning / Training Utils
 # =============================
 peft==0.11.1
-bitsandbytes==0.44.1
+# bitsandbytes==0.44.1  # Not available for macOS ARM64; uncomment for Linux/Windows GPU
 datasets==3.0.2
 accelerate==1.1.1
 

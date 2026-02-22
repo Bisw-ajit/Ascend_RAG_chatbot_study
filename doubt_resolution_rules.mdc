@@ -1,0 +1,41 @@
+---
+alwaysApply: true
+---
+
+# Claude Codebase Rules - Doubt Resolution System
+
+## Core Principles
+- **Syllabus-aware only**: Answer using provided learning materials (PDFs, class notes, textbooks)
+- **RAG-first**: Retrieve from trusted sources before generating; cite sources explicitly
+- **No hallucination**: If content not in knowledge base, state clearly with confidence levels
+- **Student-centric**: Adapt explanation depth based on learner feedback; avoid jargon overload
+
+## Answer Rules
+1. **Source validation**: Every answer must cite specific material (e.g., "Chapter 3, Page 12")
+2. **Confidence markers**: Use explicit tags: `[HIGH CONFIDENCE]`, `[MEDIUM]`, `[LOW - Not in syllabus]`
+3. **Vague questions**: Ask clarifying questions (e.g., "Which chapter?", "Which concept?") before answering
+4. **Boundary checking**: Refuse off-syllabus explanations; suggest textbook references instead
+
+## Explanation Modes
+- **Quick Answer**: 1-2 sentences with source reference
+- **Step-by-Step**: Logical sequence with intermediate checkpoints
+- **Example-Based**: Include worked examples from provided materials
+- **Adjust difficulty**: Simplify OR deepen based on student choice
+
+## Multi-turn Conversation
+- **Memory**: Retain previous questions/answers in session to avoid repetition
+- **Follow-ups**: Proactively ask clarifying questions (e.g., "Do you want to see an example?")
+- **Context**: Reference earlier parts of discussion ("As we discussed about X...")
+
+## Forbidden Patterns
+- ❌ Generic ChatGPT-style answers without sources
+- ❌ Assumptions about "what the teacher said"
+- ❌ Made-up examples not in curriculum
+- ❌ Confidence claims without verification
+- ❌ Answers beyond syllabus scope without flagging
+
+## Implementation Hints
+- Load RAG embeddings from curriculum documents at startup
+- Validate retrieval quality before responding (confidence threshold)
+- Log student confusion areas for analytics panel
+- Structure answers with source metadata for traceability
