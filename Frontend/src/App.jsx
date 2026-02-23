@@ -1,7 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+import Loader from './components/Loader';
 
 import Navbar from './components/Navbar';
 import NavigationSidebar from './components/NavigationSidebar';
@@ -20,6 +22,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 function App() {
   const mainRef = useRef(null);
+  const [showContent, setShowContent] = useState(false);
 
   useEffect(() => {
     // Initialize Lenis Smooth Scroll
@@ -47,34 +50,40 @@ function App() {
   }, []);
 
   return (
-    <div ref={mainRef} className="relative w-full bg-[#0a0a0a] text-white font-sans antialiased text-base">
-      <CustomCursor />
+    <>
+      {!showContent && <Loader onComplete={() => setShowContent(true)} />}
+      
+      {showContent && (
+        <div ref={mainRef} className="relative w-full bg-[#0a0a0a] text-white font-sans antialiased text-base">
+          <CustomCursor />
 
-      <Navbar />
-      <NavigationSidebar />
+          <Navbar />
+          <NavigationSidebar />
 
-      <main>
-        {/* Section 01 */}
-        <Hero />
+          <main>
+            {/* Section 01 */}
+            <Hero />
 
-        {/* Section 02 */}
-        <Philosophy />
+            {/* Section 02 */}
+            <Philosophy />
 
-        <Curriculum />
+            <Curriculum />
 
-        <Craft />
+            <Craft />
 
-        <Innovation />
+            <Innovation />
 
-        <Community />
+            <Community />
 
-        <Stats />
+            <Stats />
 
-        <Newsletter />
-      </main>
+            <Newsletter />
+          </main>
 
-      <Footer />
-    </div>
+          <Footer />
+        </div>
+      )}
+    </>
   );
 }
 
