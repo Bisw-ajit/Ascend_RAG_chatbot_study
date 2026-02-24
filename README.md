@@ -26,7 +26,7 @@ Our AI model is trained on:
 - General problem-solving methodologies
 - Adaptive learning techniques for different learning styles
 
-**Working Model Video**: [https://drive.google.com/file/d/1jpNGe6-GOweOw5kZpNrZ0CId53OA5CKw/view?usp=share_link](https://drive.google.com/file/d/1jpNGe6-GOweOw5kZpNrZ0CId53OA5CKw/view?usp=share_link)
+**Working Model Video**: https://drive.google.com/file/d/1jpNGe6-GOweOw5kZpNrZ0CId53OA5CKw/view?usp=drive_link
 
 ## 🎯 Key Capabilities
 
@@ -120,12 +120,8 @@ Our AI model is trained on:
 
 ## 🏆 Achievements
 
-
 For support, feedback, or inquiries:
-- **Email**: support@studyhelper.com
-- **Documentation**: Available in-platform help center
-- **Community Forum**: Peer-to-peer learning support
-- **Regular Updates**: Continuous feature improvements
+- **Email**: [rinkubiswajit262@gmail.com]
 
 ## 📄 Assets & Resources
 
@@ -143,8 +139,8 @@ For support, feedback, or inquiries:
 ### Installation
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/Ash-D3v/NCERT-Doubt-Solver.git
-   cd NCERT-Doubt-Solver
+   git clone https://github.com/Bisw-ajit/Ascend_RAG_chatbot_study.git
+   cd Ascend_RAG_chatbot_study
    ```
 
 2. **Install dependencies**:
@@ -157,9 +153,9 @@ For support, feedback, or inquiries:
    npm run dev
    ```
 
-### Project Structure
+### Project Structure   
 ```
-NCERT-Doubt-Solver/
+Ascend_RAG_chatbot_study/
 ├── ai-chatbot-app/          # Next.js frontend application
 ├── backend/                 # FastAPI backend services
 ├── components/              # Reusable React components
